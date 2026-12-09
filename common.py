@@ -83,7 +83,15 @@ def add_node_to_front(i3: i3ipc.Connection, container: i3ipc.Con, node: i3ipc.Co
 
 def ensure_split(container: i3ipc.Con, split: str) -> list[i3ipc.replies.CommandReply]:
   if container.layout != split:
-    return container.command(split)
+    replies = container.command(split)
+    # Splitting a window that has siblings wraps it in a new container, and
+    # sway moves its fullscreen state to that wrapper. The window then no
+    # longer reports itself as fullscreen, and focusing another window drops
+    # the wrapper's fullscreen. Give the fullscreen state back to the window.
+    if not container.nodes and container.fullscreen_mode:
+      replies += container.command(
+        "fullscreen enable global" if container.fullscreen_mode == 2 else "fullscreen enable")
+    return replies
   else:
     return []
 
