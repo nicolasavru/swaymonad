@@ -154,7 +154,11 @@ class NCol(layout.Layout):
       # want it to) as that's all happening internally in C, not after IPC
       # back-and-forth in Python.
       workspace = common.refetch_container(i3, workspace)
-      old_leaf_ids = {leaf.id for leaf in self.old_workspace.leaves()}
+      # The new window is never one of the old leaves, even when
+      # old_workspace was fetched after it appeared: on the first event for
+      # a workspace since swaymonad started, old_workspace is the current
+      # tree, new window included.
+      old_leaf_ids = {leaf.id for leaf in self.old_workspace.leaves()} - {event.container.id}
       leaf_ids = {leaf.id for leaf in workspace.leaves()}
       if old_leaf_ids != leaf_ids:
         cycle_windows.swap_with_prev_window(
